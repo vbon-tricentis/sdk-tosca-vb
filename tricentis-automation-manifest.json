@@ -22,6 +22,24 @@
       ],
       "steps": [],
       "sha": "578978f8ab3d3a3e225a8d7d83f8fe5908a69198"
+    },
+    {
+      "id": "tests/smoke/test_sap_my_incidents.py::test_creer_et_verifier_incident",
+      "file": "tests/smoke/test_sap_my_incidents.py",
+      "path": "tests/smoke",
+      "name": "Creer un incident dans My Incidents et verifier qu'il existe.",
+      "description": "Cree un incident fictif, memorise son numero dans le buffer IncidentNumber, puis controle sa presence dans la liste.",
+      "tags": [
+        "smoke"
+      ],
+      "steps": [
+        "Se connecter au Launchpad Solution Manager",
+        "Ouvrir Mes incidents",
+        "Creer un incident de type SMIN avec des valeurs fictives",
+        "Memoriser le numero d'incident dans un buffer",
+        "Verifier que l'incident figure dans Mes incidents"
+      ],
+      "sha": "63772dcef8124585bf22759f64f40e9031bc0b66"
     }
   ]
 }
