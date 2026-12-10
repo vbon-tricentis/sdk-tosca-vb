@@ -199,7 +199,7 @@ Donner l'accès en lecture au dépôt, de l'une de ces deux façons :
 2. **Jeton d'accès personnel** : un jeton fin limité à ce dépôt, avec la seule permission *Contents : Read-only*. Le saisir uniquement dans Tosca Cloud.
 
 Ensuite :
-- Chaque run prend le dernier commit de la branche. Après un push, utiliser **Refresh** dans la connexion pour recharger la liste des tests.
+- Chaque run prend le dernier commit de la branche. Après un push, le nouveau test réapparaît depuis la page de la playlist ; **Refresh** dans la connexion n'est utile que s'il n'apparaît pas.
 - Chaque fichier de test est un cas de test dans Tosca Cloud.
 - Créer une playlist avec les tests voulus : elle pourra être lancée sur un agent.
 
@@ -280,6 +280,17 @@ Le SDK existe sous deux formes : le paquet public de PyPI (environ 5 Mo, sans TB
 
 Résultat attendu : le test passe, avec ses journaux, ses étapes et un enregistrement vidéo dans Tosca Cloud.
 
+### 10.1 Exemple : scénario SAP « Mes incidents »
+
+Test `tests/smoke/test_sap_my_incidents.py` (démo SAP : Solution Manager, système A4H, `https://solman.almdemo.com/sap/bc/ui2/flp`, utilisateur BAUERA).
+
+- **Scénario** : connexion, ouverture de « Mes incidents », création d'un incident de type SMIN avec des valeurs fictives (titre horodaté `TEST AUTO Tosca SDK <date>`), lecture du numéro généré, stockage dans le buffer `IncidentNumber` (tâche TBox `SetBuffer`, visible dans les logs Tosca), puis vérification dans la liste (le numéro affiché doit égaler `{B[IncidentNumber]}`).
+- **Mot de passe** : jamais dans le dépôt. Variable utilisateur `SAP_DEMO_PASSWORD` sur le PC de l'agent (`setx`), puis relancer l'agent. Le test lit la valeur avec `Secret.from_env`.
+- **Statut** : exécuté avec succès en local le 10/12/2026 (1 passed, environ 60 s). Exécution sur l'agent Tosca Cloud : à confirmer.
+- **Effet de bord** : chaque exécution crée un vrai incident sur le système de démo SAP, partagé.
+- **Pièges** : l'interface est en français (tuile « Mes incidents », bouton « Créer ») ; le clic TBox ne navigue pas sur la tuile ni sur la ligne du type d'incident, d'où `page.javascript("location.hash='#Action-SMMyIncidents'")` et le déclenchement JavaScript de l'événement `press` de la ligne SMIN ; le titre apparaît deux fois (liste et détail), d'où `index=1` ; `input(V.buffer(...))` échoue sur un libellé, d'où `read()` puis `tb.tasks.set_buffer`.
+- **Explorer l'application** : `tx open <url>`, `tx scan`, `tx click <réf>`, `tx js '<script>'`, `tx screenshot`.
+
 ## 11. Dépannage
 
 | Symptôme | Cause | Solution |
@@ -291,7 +302,7 @@ Résultat attendu : le test passe, avec ses journaux, ses étapes et un enregist
 | `Runner 'Pytest' is not available … Loaded runners: Powershell, TBox` | Runner Pytest non activé. | Démarrer avec `/E2G_ENABLED_RUNNERS=Pytest`. |
 | Le Launcher demande un *client secret* | Démarrage en mode partagé (`--shared`). | Utiliser un agent personnel, ou le secret fourni par Tosca Cloud. |
 | Run « Pending » ou « Running » sans fin | Run lancé avant que l'agent soit prêt, ou affichage en retard. | Vérifier que l'agent est `Idle`, lancer un nouveau run, recharger la page. |
-| `fixture 'tb' not found` | SDK absent de l'environnement de l'agent : `requirements.txt` manquant, ou ancienne copie du dépôt dans Tosca Cloud. | Ajouter `requirements.txt`, pousser, puis **Refresh** de la connexion GitHub. |
+| `fixture 'tb' not found` | SDK absent de l'environnement de l'agent : `requirements.txt` manquant, ou ancienne copie du dépôt dans Tosca Cloud. | Ajouter `requirements.txt`, pousser, puis recharger la playlist (**Refresh** de la connexion GitHub si la copie reste ancienne). |
 | `You are not signed in. Run tx auth first` | Le SDK public n'a pas de TBox et aucune connexion n'existe pour l'agent. | Étape 9.4. |
 | La même erreur après `tx auth` | Deux `tx.exe` dans le cache du SDK, et/ou connexion faite hors du dossier `authHome` de l'agent. | Étape 9.5, puis `TX_AUTH_HOME` = valeur de `authHome`. |
 | Avertissement `can't get a token for the Download Service` | Un agent personnel ne peut pas télécharger TBox lui-même. | Étape 9.4, manuelle. |
@@ -302,7 +313,7 @@ Pour diagnostiquer : lire le journal de l'agent (`%PROGRAMDATA%\TRICENTIS\Logs\E
 ## 12. Bonnes pratiques
 
 - **Une seule installation du SDK sur l'agent** : celle de PyPI, avec la version figée dans `requirements.txt` (une version proposée par votre tenant dans ses téléchargements).
-- **Après chaque modification de test** : `tx manifest sync`, commit, push, puis **Refresh** dans Tosca Cloud.
+- **Après chaque modification de test** : `tx manifest sync`, commit, push, puis rouvrir la playlist dans Tosca Cloud (Refresh seulement si le test n'apparaît pas).
 - **Après un changement de version du SDK** : modifier `requirements.txt`, refaire `tx auth`.
 - **Démarrer l'agent avec le runner Pytest** et contrôler les runners chargés dans le journal.
 - **Identifiants de test stables** (`id=` du marqueur) : ils conservent l'historique malgré un renommage.
@@ -361,11 +372,11 @@ Pour diagnostiquer : lire le journal de l'agent (`%PROGRAMDATA%\TRICENTIS\Logs\E
 3. L'essayer en local : `pytest`.
 4. Mettre à jour le manifeste : `tx manifest sync`.
 5. Commit, push.
-6. Dans Tosca Cloud : **Refresh** de la connexion GitHub, puis ajouter le test à une playlist.
+6. Dans Tosca Cloud : ouvrir la playlist (le test réapparaît ; Refresh de la connexion seulement si besoin), puis l'ajouter.
 
 **Changer de version du SDK**
 1. Modifier la version dans `requirements.txt` (une version proposée par le tenant).
-2. Push, puis **Refresh** de la connexion.
+2. Push, puis rouvrir la playlist (Refresh de la connexion seulement si besoin).
 3. Sur le PC de l'agent : refaire `tx auth` (section 9.4).
 
 **Passer à un agent partagé**
@@ -399,6 +410,6 @@ Pour diagnostiquer : lire le journal de l'agent (`%PROGRAMDATA%\TRICENTIS\Logs\E
 - Lire ce README en entier avant toute modification : il décrit l'organisation (section 3), les raisons des choix (15.2) et les pièges (section 11).
 - Ne jamais ajouter de secret, de jeton, de nom de tenant ou de donnée client : le dépôt est public.
 - Ne pas modifier la section `tests` du manifeste à la main : lancer `tx manifest sync`, puis `tx manifest check`.
-- Après toute modification de test : manifeste à jour, commit, push, puis **Refresh** de la connexion dans Tosca Cloud.
+- Après toute modification de test : manifeste à jour, commit, push, puis rouvrir la playlist dans Tosca Cloud (Refresh seulement si besoin).
 - Ne pas supposer que l'agent a le runner Pytest, la bonne version ni une connexion `tx auth` : vérifier la section 9.
 - Les chemins et commandes sont pour Windows (PowerShell).
