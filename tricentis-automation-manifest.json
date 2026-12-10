@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "framework": "pytest",
+  "generator": "tx 0.4.1263",
+  "paths": [
+    {
+      "path": "tests",
+      "tags": [
+        "smoke"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "demowebshop-search-laptop",
+      "file": "tests/smoke/test_demowebshop.py",
+      "path": "tests/smoke",
+      "name": "Rechercher un laptop",
+      "description": "Ouvre la demo web shop, cherche \"laptop\" et verifie le premier resultat.",
+      "tags": [
+        "smoke"
+      ],
+      "steps": [],
+      "sha": "578978f8ab3d3a3e225a8d7d83f8fe5908a69198"
+    }
+  ]
+}
