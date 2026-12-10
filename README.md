@@ -286,7 +286,7 @@ Test `tests/smoke/test_sap_my_incidents.py` (démo SAP : Solution Manager, syst�
 
 - **Scénario** : connexion, ouverture de « Mes incidents », création d'un incident de type SMIN avec des valeurs fictives (titre horodaté `TEST AUTO Tosca SDK <date>`), lecture du numéro généré, stockage dans le buffer `IncidentNumber` (tâche TBox `SetBuffer`, visible dans les logs Tosca), puis vérification dans la liste (le numéro affiché doit égaler `{B[IncidentNumber]}`).
 - **Mot de passe** : jamais dans le dépôt. Variable utilisateur `SAP_DEMO_PASSWORD` sur le PC de l'agent (`setx`), puis relancer l'agent. Le test lit la valeur avec `Secret.from_env`.
-- **Statut** : exécuté avec succès en local le 10/12/2026 (1 passed, environ 60 s). Exécution sur l'agent Tosca Cloud : à confirmer.
+- **Statut** : exécuté avec succès le 10/12/2026, en local (1 passed, environ 60 s) puis dans Tosca Cloud sur l'agent personnel (run OK).
 - **Effet de bord** : chaque exécution crée un vrai incident sur le système de démo SAP, partagé.
 - **Pièges** : l'interface est en français (tuile « Mes incidents », bouton « Créer ») ; le clic TBox ne navigue pas sur la tuile ni sur la ligne du type d'incident, d'où `page.javascript("location.hash='#Action-SMMyIncidents'")` et le déclenchement JavaScript de l'événement `press` de la ligne SMIN ; le titre apparaît deux fois (liste et détail), d'où `index=1` ; `input(V.buffer(...))` échoue sur un libellé, d'où `read()` puis `tb.tasks.set_buffer`.
 - **Explorer l'application** : `tx open <url>`, `tx scan`, `tx click <réf>`, `tx js '<script>'`, `tx screenshot`.
@@ -348,6 +348,7 @@ Pour diagnostiquer : lire le journal de l'agent (`%PROGRAMDATA%\TRICENTIS\Logs\E
 | Manifeste | Généré, versionné, lu par Tosca Cloud. |
 | Connexion GitHub dans Tosca Cloud | Créée, tests visibles après avoir donné l'accès au dépôt. |
 | Exécution sur un agent personnel | Validée (version d'agent 1.1.1511, SDK 0.4.1263, 219 s au premier lancement). |
+| Test SAP `Mes incidents` (démo SAP) | Écrit, passe en local et dans Tosca Cloud (run OK le 10/12/2026). Crée un vrai incident à chaque exécution. |
 | Agent partagé (avec client secret) | Non testé. |
 | Autres moteurs (SAP GUI, mobile, API, Excel…) | Non testés ; le SDK les propose. |
 | Intégration continue (`tx manifest check`) | Non mise en place. |
