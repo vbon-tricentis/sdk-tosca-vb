@@ -28,6 +28,19 @@ def test_1_creer_commande_sap_gui(tb):
 
     # Parametre de playlist {CP[demo]} : le SDK le lit dans la variable TOSCA_CP_DEMO
     demo = os.environ.get("TOSCA_CP_DEMO", "")
+
+    # DIAGNOSTIC TEMPORAIRE : ou le Cloud met-il le parametre ? Noms seulement, valeurs uniquement pour "demo"
+    import json
+    import sys
+    from pathlib import Path
+    hit = lambda text: "demo" in text.lower() or "hello" in text.lower()
+    (Path.home() / "tosca_diag.json").write_text(json.dumps({
+        "noms": sorted(os.environ),
+        "variables_demo": {k: v[:60] for k, v in os.environ.items() if k.lower().endswith("demo") or "hello valentin" in v},
+        "arguments": [a[:120] for a in sys.argv if hit(a)],
+        "nb_arguments": len(sys.argv),
+    }, indent=1), encoding="utf-8")
+
     with tb.step(f"Parametre demo : {demo or 'absent'}"):
         if demo:
             reference = f"{reference} {demo}"[:35]  # la reference client SAP est limitee a 35 caracteres
