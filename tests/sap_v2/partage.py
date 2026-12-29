@@ -2,8 +2,8 @@
 
 Meme PC et meme utilisateur Windows obligatoires. Jamais de mot de passe dans ce fichier.
 Dans Tosca Cloud, les valeurs sont marquees avec l'identifiant du run : le lecteur attend
-celles de son propre run, l'ordre de demarrage des deux tests ne compte donc pas
-(a condition qu'ils tournent en parallele).
+celles de son propre run, jamais celles d'un ancien run. Le test SAP GUI doit pouvoir tourner
+avant ou pendant l'attente : un agent qui execute Fiori seul en premier finit en echec.
 """
 import json
 import os
@@ -55,7 +55,7 @@ def consommer():
             break
         assert time.monotonic() < fin, (
             "Aucune valeur publiee pour ce run : lancer le test SAP GUI "
-            "(dans Tosca Cloud, playlist en parallele)"
+            "avant celui-ci"
         )
         time.sleep(3)
     assert not data["lu"], "Valeurs deja utilisees : relancer le test SAP GUI"
