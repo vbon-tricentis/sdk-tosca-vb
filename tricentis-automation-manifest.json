@@ -14,6 +14,12 @@
       "tags": [
         "sap_cross"
       ]
+    },
+    {
+      "path": "tests/sap_v2",
+      "tags": [
+        "sap_v2"
+      ]
     }
   ],
   "tests": [
@@ -33,6 +39,39 @@
         "Fiori - comparer avec les valeurs memorisees dans SAP GUI"
       ],
       "sha": "4736a65fc0e13bebfd710c3ad20256bdd0fd4cb0"
+    },
+    {
+      "id": "v2-commande-sap-gui",
+      "file": "tests/sap_v2/test_v2_1_sap_gui.py",
+      "path": "tests/sap_v2",
+      "name": "V2 1-2 Creer la commande dans SAP GUI",
+      "description": "Cree une commande de vente et publie numero, reference et montant.",
+      "tags": [
+        "sap_v2"
+      ],
+      "steps": [
+        "Effacer",
+        "SAP GUI - se connecter",
+        "Publier les valeurs pour le test Fiori"
+      ],
+      "sha": "4760674c148ce290efbc1b2ec6d610c53fbcbc51"
+    },
+    {
+      "id": "v2-verification-fiori",
+      "file": "tests/sap_v2/test_v2_2_fiori.py",
+      "path": "tests/sap_v2",
+      "name": "V2 2-2 Verifier la commande dans Fiori",
+      "description": "Relit les valeurs publiees par le test SAP GUI et les controle dans Manage Sales Orders.",
+      "tags": [
+        "sap_v2"
+      ],
+      "steps": [
+        "Relire les valeurs publiees par le test SAP GUI",
+        "Fiori - se connecter",
+        "Fiori - rechercher la commande dans Manage Sales Orders",
+        "Fiori - comparer avec les valeurs memorisees dans SAP GUI"
+      ],
+      "sha": "529b09e8a4f90fa4c7c0593686f1bcc686d0560b"
     },
     {
       "id": "demowebshop-search-laptop",

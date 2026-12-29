@@ -432,3 +432,12 @@ Variables d'environnement utilisateur à définir sur le PC de l'agent (puis rel
 - Fermer les autres fenêtres SAP GUI avant le lancement.
 - Chaque exécution crée une vraie commande de vente.
 - Statut : passé en local ; pas encore exécuté dans Tosca Cloud.
+
+## 17. V2 : deux tests qui se passent des valeurs par un fichier
+
+`tests/sap_v2/` (étiquette `sap_v2`) découpe le scénario de la section 16 : `test_v2_1_sap_gui.py` crée la commande et écrit les valeurs dans `tosca_buffers_v2.json` (dossier utilisateur du PC de l'agent), `test_v2_2_fiori.py` les relit et les vérifie.
+
+- Même PC et même utilisateur Windows pour les deux tests.
+- Playlist en « sequential on same agent », test SAP GUI d'abord. En parallèle, le résultat n'est pas garanti.
+- Une valeur ne sert qu'une fois et expire après une heure.
+- Statut : passé en local ; pas encore exécuté dans Tosca Cloud.
