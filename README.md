@@ -438,6 +438,7 @@ Variables d'environnement utilisateur à définir sur le PC de l'agent (puis rel
 `tests/sap_v2/` (étiquette `sap_v2`) découpe le scénario de la section 16 : `test_v2_1_sap_gui.py` crée la commande et écrit les valeurs dans `tosca_buffers_v2.json` (dossier utilisateur du PC de l'agent), `test_v2_2_fiori.py` les relit et les vérifie.
 
 - Même PC et même utilisateur Windows pour les deux tests.
-- Playlist en « sequential on same agent », test SAP GUI d'abord. En parallèle, le résultat n'est pas garanti.
+- Dans Tosca Cloud : playlist **en parallèle**. Les valeurs sont marquées avec l'identifiant du run (`TOSCA_EXECUTIONRUNID`) et le test Fiori attend celles de son run (4 minutes au plus). En séquentiel, un dossier Git peut lancer Fiori en premier, qui attend alors pour rien et échoue.
+- En local : `pytest` lance le test SAP GUI puis le test Fiori, sans attente.
 - Une valeur ne sert qu'une fois et expire après une heure.
-- Statut : passé en local ; pas encore exécuté dans Tosca Cloud.
+- Paramètre de playlist `demo` (facultatif) : ajouté à la référence client de la commande.
