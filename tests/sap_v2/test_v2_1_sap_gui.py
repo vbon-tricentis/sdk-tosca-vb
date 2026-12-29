@@ -25,7 +25,13 @@ def test_1_creer_commande_sap_gui(tb):
     effacer()  # evite qu'un echec laisse la valeur du run precedent
     user = os.environ["SAP_S4H_USER"]
     reference = f"TXSDK-{time.strftime('%m%d%H%M%S')}"
-    tb.buffers.set("CustomerReference", reference)
+
+    # Parametre de playlist {CP[demo]} : le SDK le lit dans la variable TOSCA_CP_DEMO
+    demo = os.environ.get("TOSCA_CP_DEMO", "")
+    with tb.step(f"Parametre demo : {demo or 'absent'}"):
+        if demo:
+            reference = f"{reference} {demo}"[:35]  # la reference client SAP est limitee a 35 caracteres
+        tb.buffers.set("CustomerReference", reference)
 
     with tb.step("SAP GUI - se connecter"):
         tb.tasks.call("OpenSapConnection", {"SapLogonPath": SAPLOGON, "SapConnection": os.environ["SAP_S4H_CONNECTION"]},
