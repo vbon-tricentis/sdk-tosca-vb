@@ -26,20 +26,9 @@ def test_1_creer_commande_sap_gui(tb):
     user = os.environ["SAP_S4H_USER"]
     reference = f"TXSDK-{time.strftime('%m%d%H%M%S')}"
 
-    # Parametre de playlist {CP[demo]} : le SDK le lit dans la variable TOSCA_CP_DEMO
-    demo = os.environ.get("TOSCA_CP_DEMO", "")
-
-    # DIAGNOSTIC TEMPORAIRE : ou le Cloud met-il le parametre ? Noms seulement, valeurs uniquement pour "demo"
-    import json
-    import sys
-    from pathlib import Path
-    hit = lambda text: "demo" in text.lower() or "hello" in text.lower()
-    (Path.home() / "tosca_diag.json").write_text(json.dumps({
-        "noms": sorted(os.environ),
-        "variables_demo": {k: v[:60] for k, v in os.environ.items() if k.lower().endswith("demo") or "hello valentin" in v},
-        "arguments": [a[:120] for a in sys.argv if hit(a)],
-        "nb_arguments": len(sys.argv),
-    }, indent=1), encoding="utf-8")
+    # Parametre de playlist {CP[demo]} : TOSCA_CP_DEMO est la variable lue par le SDK en local,
+    # TOSCA_OVERRIDE_DEMO celle que le runner Pytest de Tosca Cloud renseigne (observe sur l'agent 1.1.1611)
+    demo = os.environ.get("TOSCA_CP_DEMO") or os.environ.get("TOSCA_OVERRIDE_DEMO", "")
 
     with tb.step(f"Parametre demo : {demo or 'absent'}"):
         if demo:
