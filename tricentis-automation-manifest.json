@@ -4,13 +4,36 @@
   "generator": "tx 0.4.1263",
   "paths": [
     {
-      "path": "tests",
+      "path": "tests/smoke",
       "tags": [
         "smoke"
+      ]
+    },
+    {
+      "path": "tests/sap_cross",
+      "tags": [
+        "sap_cross"
       ]
     }
   ],
   "tests": [
+    {
+      "id": "commande-gui-vers-fiori",
+      "file": "tests/sap_cross/test_commande_gui_vers_fiori.py",
+      "path": "tests/sap_cross",
+      "name": "Creer une commande dans SAP GUI et la verifier dans Fiori",
+      "description": "Cree une commande de vente (VA01), memorise numero, reference et montant, puis les controle dans Manage Sales Orders.",
+      "tags": [
+        "sap_cross"
+      ],
+      "steps": [
+        "SAP GUI - se connecter",
+        "Fiori - se connecter",
+        "Fiori - rechercher la commande dans Manage Sales Orders",
+        "Fiori - comparer avec les valeurs memorisees dans SAP GUI"
+      ],
+      "sha": "4736a65fc0e13bebfd710c3ad20256bdd0fd4cb0"
+    },
     {
       "id": "demowebshop-search-laptop",
       "file": "tests/smoke/test_demowebshop.py",

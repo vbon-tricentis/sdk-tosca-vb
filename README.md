@@ -414,3 +414,21 @@ Pour diagnostiquer : lire le journal de l'agent (`%PROGRAMDATA%\TRICENTIS\Logs\E
 - Après toute modification de test : manifeste à jour, commit, push, puis rouvrir la playlist dans Tosca Cloud (Refresh seulement si besoin).
 - Ne pas supposer que l'agent a le runner Pytest, la bonne version ni une connexion `tx auth` : vérifier la section 9.
 - Les chemins et commandes sont pour Windows (PowerShell).
+
+## 16. Scénario croisé SAP GUI vers SAP Fiori
+
+Test `tests/sap_cross/test_commande_gui_vers_fiori.py` (étiquette `sap_cross`) : crée une commande de vente dans SAP GUI (VA01), mémorise numéro, référence et montant net dans des buffers, puis les vérifie dans « Manage Sales Orders ».
+
+Variables d'environnement utilisateur à définir sur le PC de l'agent (puis relancer l'agent) :
+
+| Variable | Contenu |
+|---|---|
+| `SAP_S4H_CONNECTION` | Nom de la connexion dans SAP Logon |
+| `SAP_S4H_FIORI_URL` | Adresse du Fiori Launchpad (avec `sap-client` et `sap-language=EN`) |
+| `SAP_S4H_USER` | Utilisateur SAP |
+| `SAP_S4H_PASSWORD` | Mot de passe, jamais dans le dépôt |
+
+- L'agent doit être un PC Windows avec SAP GUI, scripting activé et session Windows déverrouillée.
+- Fermer les autres fenêtres SAP GUI avant le lancement.
+- Chaque exécution crée une vraie commande de vente.
+- Statut : passé en local ; pas encore exécuté dans Tosca Cloud.
