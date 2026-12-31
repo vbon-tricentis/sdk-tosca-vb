@@ -4,7 +4,7 @@
 
 Ce dépôt est un projet de démonstration de bout en bout : un test pytest écrit en Python, versionné dans GitHub, lu par Tosca Cloud et exécuté sur un agent avec le moteur TBox. Il sert aussi de guide d'installation et de dépannage, construit à partir d'une mise en place réelle.
 
-> **Statut.** Le SDK est en **bêta** (version 0.4.x) : son API peut encore changer avant la 1.0. La lecture de tests depuis Git dans Tosca Cloud est derrière un *feature flag*. Ce dépôt n'est pas un support officiel Tricentis.
+> **Statut.** Le SDK est en **bêta** (version 1.2.x) : son API peut encore changer d'une version à l'autre. La lecture de tests depuis Git dans Tosca Cloud est derrière un *feature flag*. Ce dépôt n'est pas un support officiel Tricentis.
 
 ## En bref (à lire en premier)
 
@@ -78,7 +78,7 @@ flowchart LR
 |---|---|---|---|
 | `tests/smoke/test_demowebshop.py` | Contient le test : ouvre la demo web shop, cherche « laptop », vérifie le premier résultat. | C'est le seul code métier. Le dossier `tests/smoke/` devient le dossier d'affichage dans Tosca Cloud, et `smoke` est aussi l'étiquette du test. | Pour changer ou ajouter un scénario. Ensuite : `tx manifest sync`. |
 | `tricentis-automation-manifest.json` | Liste chaque test (identifiant, nom, description, étiquettes, dossier, étapes, empreinte du fichier). | **Tosca Cloud ne parcourt pas le code** : il lit ce fichier pour savoir quels tests afficher. Sans lui, la connexion GitHub ne montre rien. | Jamais à la main. Régénéré par `tx manifest sync` après chaque changement de test. |
-| `requirements.txt` | Contient `tricentis-automation-sdk==0.4.1263` et `pytest`. | **L'agent n'installe que pytest et ce fichier.** Sans lui, la fixture `tb` n'existe pas (`fixture 'tb' not found`). La version est figée car le SDK est en bêta et doit correspondre au moteur TBox. | Pour changer de version du SDK. Refaire alors `tx auth` sur l'agent. |
+| `requirements.txt` | Contient `tricentis-automation-sdk==1.2.1946` et `pytest`. | **L'agent n'installe que pytest et ce fichier.** Sans lui, la fixture `tb` n'existe pas (`fixture 'tb' not found`). La version est figée car le SDK est en bêta et doit correspondre au moteur TBox. | Pour changer de version du SDK. Refaire alors `tx auth` sur l'agent. |
 | `pytest.ini` | Déclare `testpaths = tests`. | Il marque la **racine du projet pytest**. Seul ce dossier est envoyé à l'agent, et Tosca Cloud s'en sert pour savoir d'où lancer les tests. | Rarement : par exemple pour ajouter des options pytest. |
 | `README.md` | Cette documentation. | Garder l'installation, les erreurs rencontrées et les décisions au même endroit que le code. | À chaque évolution de la procédure. |
 | `AGENTS.md` | Consignes courtes pour un assistant IA qui ouvre le dépôt. | Lui indiquer où lire le contexte et ce qu'il ne doit pas faire (publier un secret, éditer le manifeste à la main). | Si les règles de travail changent. |
@@ -158,7 +158,7 @@ Conventions utiles :
 | `tags=[...]` | Étiquettes de filtrage. |
 | `path="Dossier/Sous-dossier"` | Dossier d'affichage dans Tosca Cloud (par défaut : le dossier du fichier). |
 | `exclude=True` | Retire le test du manifeste. |
-| `tb.step("Libellé")` | Regroupe des actions en une étape lisible dans le rapport. Le SDK recommande de nommer les étapes en langage métier. |
+| `tb.group("Libellé")` | Regroupe des actions en une étape lisible dans le rapport. Le SDK recommande de nommer les étapes en langage métier. |
 
 Chaque action (`input`, `click`, `verify`…) est exécutée comme un test step TBox : le contrôle est trouvé, attendu puis piloté. Un test qui appelle le SDK directement, comme l'exemple ci-dessus, fonctionne mais déclenche l'avertissement `no-business-steps` à la génération du manifeste ; pour un projet réel, regrouper les actions dans des fonctions aux noms métier.
 
@@ -317,7 +317,7 @@ Pour diagnostiquer : lire le journal de l'agent (`%PROGRAMDATA%\TRICENTIS\Logs\E
 - **Après un changement de version du SDK** : modifier `requirements.txt`, refaire `tx auth`.
 - **Démarrer l'agent avec le runner Pytest** et contrôler les runners chargés dans le journal.
 - **Identifiants de test stables** (`id=` du marqueur) : ils conservent l'historique malgré un renommage.
-- **Étapes en langage métier** (`tb.step`) et description dans chaque test : ils s'affichent dans Tosca Cloud.
+- **Étapes en langage métier** (`tb.group`) et description dans chaque test : ils s'affichent dans Tosca Cloud.
 - **Garder la fenêtre de l'agent ouverte** pendant les exécutions.
 - **Aucun secret dans le dépôt** : ni client secret, ni jeton GitHub, ni mot de passe applicatif. Pour un mot de passe de test, utiliser une variable d'environnement (`Secret.from_env("NOM")` dans le SDK).
 - **Vérifier le manifeste en CI** avec `tx manifest check`.
@@ -325,7 +325,7 @@ Pour diagnostiquer : lire le journal de l'agent (`%PROGRAMDATA%\TRICENTIS\Logs\E
 
 ## 13. Limites connues
 
-- Fonction en bêta : l'API du SDK peut changer avant la 1.0, et la lecture de tests depuis Git est derrière un *feature flag*.
+- Fonction en bêta : l'API du SDK peut changer d'une version à l'autre, et la lecture de tests depuis Git est derrière un *feature flag*.
 - Seuls les dépôts `github.com` et seuls les tests Python avec pytest sont pris en charge par Tosca Cloud.
 - La connexion `tx auth` faite dans le dossier temporaire de l'agent peut être supprimée par son nettoyage automatique après quelques jours d'inactivité : refaire l'étape 9.4 si l'erreur « not signed in » revient.
 - Non testés dans ce projet : agent partagé avec client secret, SAP GUI, mobile, exécution en parallèle. Le SDK propose ces moteurs ; les moteurs desktop (SAP GUI, Java, .NET) exigent Windows.
@@ -358,7 +358,7 @@ Pour diagnostiquer : lire le journal de l'agent (`%PROGRAMDATA%\TRICENTIS\Logs\E
 | Décision | Raison |
 |---|---|
 | Python avec pytest | C'est le seul langage pris en charge par la lecture de tests depuis Git dans Tosca Cloud. |
-| SDK de PyPI, version figée (`==0.4.1263`) | Le SDK est en bêta ; il doit avoir la même version que le moteur TBox. Le figer évite qu'un agent récupère une version incompatible. |
+| SDK de PyPI, version figée (`==1.2.1946`) | Le SDK est en bêta ; il doit avoir la même version que le moteur TBox. Le figer évite qu'un agent récupère une version incompatible. |
 | Un seul SDK sur le PC de l'agent (celui de PyPI) | Deux installations différentes créent deux `tx.exe` dans le cache ; le SDK prend le plus récent et peut choisir celui qui ne connaît pas la connexion de l'agent (section 9.5). |
 | Agent personnel pour la démonstration | Aucun client secret à manipuler ; seuls ses propres runs y arrivent. |
 | Manifeste versionné | Tosca Cloud le lit pour lister les tests ; l'avoir dans Git garde la liste synchronisée avec le code. |

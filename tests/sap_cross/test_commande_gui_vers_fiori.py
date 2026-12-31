@@ -33,7 +33,7 @@ def test_commande_gui_vers_fiori(tb):
     reference = f"TXSDK-{time.strftime('%m%d%H%M%S')}"
     tb.buffers.set("CustomerReference", reference)
 
-    with tb.step("SAP GUI - se connecter"):
+    with tb.group("SAP GUI - se connecter"):
         tb.tasks.call("OpenSapConnection", {"SapLogonPath": SAPLOGON, "SapConnection": os.environ["SAP_S4H_CONNECTION"]},
                       engine="SapEngine")
         win = tb.sap.window()
@@ -44,7 +44,7 @@ def test_commande_gui_vers_fiori(tb):
         win.button(id=ENTER).click()
 
     try:
-        with tb.step("SAP GUI - creer la commande de vente"):
+        with tb.group("SAP GUI - creer la commande de vente"):
             win = tb.sap.window()
             win.textbox(id=COMMAND).input("/nVA01", then="ENTER")
             win = tb.sap.window()
@@ -57,14 +57,14 @@ def test_commande_gui_vers_fiori(tb):
             win = tb.sap.window()
             win.textbox(name="VBKD-BSTKD").input(tb.buffers.get("CustomerReference"))
             win.textbox(name="KUAGV-KUNNR").input(SOLD_TO)
-            row = win.table(id=ITEMS).row(index=1)
+            row = win.table(id=ITEMS).row(index=2)  # index 1 = ligne de titre depuis la 1.x
             row.cell("Material").input(MATERIAL)
             row.cell("Order Quantity").input(QUANTITY)
             win.button(id=ENTER).click()
             win = tb.sap.window()
             win.button(id=ENTER).click()  # valide l'avertissement "free goods"
 
-        with tb.step("SAP GUI - enregistrer et memoriser numero et montant"):
+        with tb.group("SAP GUI - enregistrer et memoriser numero et montant"):
             win = tb.sap.window()
             net_value = win.textbox(name="VBAK-NETWR").read().strip()
             assert net_value, "Montant net vide avant enregistrement"
@@ -75,12 +75,12 @@ def test_commande_gui_vers_fiori(tb):
             assert match, f"Commande non enregistree : {message!r}"
             tb.buffers.set("SalesOrder", match.group(1))
     finally:
-        with tb.step("SAP GUI - se deconnecter"):
+        with tb.group("SAP GUI - se deconnecter"):
             tb.sap.window().textbox(id=COMMAND).input("/nex", then="ENTER")
 
     order = tb.buffers.get("SalesOrder")
 
-    with tb.step("Fiori - se connecter"):
+    with tb.group("Fiori - se connecter"):
         tb.open(fiori)
         page = tb.web.page()
         page.textbox(id="USERNAME_FIELD-inner").input(user)
@@ -88,18 +88,18 @@ def test_commande_gui_vers_fiori(tb):
         page.button(id="LOGIN_LINK").click()
         page.element(id="shell-header").verify(True, prop="Visible", timeout=60000)
 
-    with tb.step("Fiori - rechercher la commande dans Manage Sales Orders"):
+    with tb.group("Fiori - rechercher la commande dans Manage Sales Orders"):
         tb.open(fiori + "#SalesOrder-manage")
         page = tb.web.page()
         page.textbox(id="*listReportFilter-filterItemControl_BASIC-SalesOrder-inner").input(order, timeout=60000)
         page.button(id="*listReportFilter-btnGo").click()
         page.link(text=order).verify(True, prop="Visible", timeout=30000)
 
-    with tb.step("Fiori - comparer avec les valeurs memorisees dans SAP GUI"):
+    with tb.group("Fiori - comparer avec les valeurs memorisees dans SAP GUI"):
         # Une seule ligne apres filtrage : on controle son texte complet
         line = page.element(css="[id$='responsiveTable-listUl'] tbody tr")
         for expected in (order, SOLD_TO, tb.buffers.get("CustomerReference"), tb.buffers.get("NetValue")):
             line.verify(f"*{expected}*")
-        tb.screenshot(f"Commande {order} visible dans Fiori")
+        tb.screenshot_step(f"Commande {order} visible dans Fiori")
 
     print(f"Commande {order} | reference {reference} | montant {tb.buffers.get('NetValue')}")

@@ -30,12 +30,12 @@ def test_1_creer_commande_sap_gui(tb):
     # TOSCA_OVERRIDE_DEMO celle que le runner Pytest de Tosca Cloud renseigne (observe sur l'agent 1.1.1611)
     demo = os.environ.get("TOSCA_CP_DEMO") or os.environ.get("TOSCA_OVERRIDE_DEMO", "")
 
-    with tb.step(f"Parametre demo : {demo or 'absent'}"):
+    with tb.group(f"Parametre demo : {demo or 'absent'}"):
         if demo:
             reference = f"{reference} {demo}"[:35]  # la reference client SAP est limitee a 35 caracteres
         tb.buffers.set("CustomerReference", reference)
 
-    with tb.step("SAP GUI - se connecter"):
+    with tb.group("SAP GUI - se connecter"):
         tb.tasks.call("OpenSapConnection", {"SapLogonPath": SAPLOGON, "SapConnection": os.environ["SAP_S4H_CONNECTION"]},
                       engine="SapEngine")
         win = tb.sap.window()
@@ -46,7 +46,7 @@ def test_1_creer_commande_sap_gui(tb):
         win.button(id=ENTER).click()
 
     try:
-        with tb.step("SAP GUI - creer la commande de vente"):
+        with tb.group("SAP GUI - creer la commande de vente"):
             win = tb.sap.window()
             win.textbox(id=COMMAND).input("/nVA01", then="ENTER")
             win = tb.sap.window()
@@ -59,14 +59,14 @@ def test_1_creer_commande_sap_gui(tb):
             win = tb.sap.window()
             win.textbox(name="VBKD-BSTKD").input(tb.buffers.get("CustomerReference"))
             win.textbox(name="KUAGV-KUNNR").input(SOLD_TO)
-            row = win.table(id=ITEMS).row(index=1)
+            row = win.table(id=ITEMS).row(index=2)  # index 1 = ligne de titre depuis la 1.x
             row.cell("Material").input(MATERIAL)
             row.cell("Order Quantity").input(QUANTITY)
             win.button(id=ENTER).click()
             win = tb.sap.window()
             win.button(id=ENTER).click()  # valide l'avertissement "free goods"
 
-        with tb.step("SAP GUI - enregistrer et memoriser numero et montant"):
+        with tb.group("SAP GUI - enregistrer et memoriser numero et montant"):
             win = tb.sap.window()
             net_value = win.textbox(name="VBAK-NETWR").read().strip()
             assert net_value, "Montant net vide avant enregistrement"
@@ -77,9 +77,9 @@ def test_1_creer_commande_sap_gui(tb):
             assert match, f"Commande non enregistree : {message!r}"
             tb.buffers.set("SalesOrder", match.group(1))
     finally:
-        with tb.step("SAP GUI - se deconnecter"):
+        with tb.group("SAP GUI - se deconnecter"):
             tb.sap.window().textbox(id=COMMAND).input("/nex", then="ENTER")
 
-    with tb.step("Publier les valeurs pour le test Fiori"):
+    with tb.group("Publier les valeurs pour le test Fiori"):
         publier({name: tb.buffers.get(name) for name in ("SalesOrder", "CustomerReference", "NetValue")})
     print(f"Commande {tb.buffers.get('SalesOrder')} publiee")

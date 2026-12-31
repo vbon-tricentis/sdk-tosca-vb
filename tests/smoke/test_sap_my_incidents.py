@@ -1,4 +1,4 @@
-﻿"""Creer un incident dans My Incidents (SAP Internet Demo System) et verifier qu'il existe.
+"""Creer un incident dans My Incidents (SAP Internet Demo System) et verifier qu'il existe.
 
 Se connecte a SAP Solution Manager (A4H) avec BAUERA, cree un incident fictif de type SMIN, memorise son numero dans le
 buffer IncidentNumber, puis controle sa presence dans la liste "Mes incidents".
@@ -29,20 +29,20 @@ def test_creer_et_verifier_incident(tb):
     """
     title = f"TEST AUTO Tosca SDK {time.strftime('%Y%m%d-%H%M%S')}"  # valeur bidon, unique
 
-    with tb.step("Se connecter au Launchpad Solution Manager"):
+    with tb.group("Se connecter au Launchpad Solution Manager"):
         tb.open(URL)
         page = tb.web.page()
         page.textbox(id="USERNAME_FIELD-inner").input(USER)
         page.textbox(id="PASSWORD_FIELD-inner").input(Secret.from_env("SAP_DEMO_PASSWORD"))
         page.button(id="LOGIN_LINK").click()
-        page.link(inner_text="Mes incidents*", visible=True).verify(True, prop="Visible", timeout=60000)
+        page.link(text="Mes incidents*", visible=True).verify(True, prop="Visible", timeout=60000)
 
-    with tb.step("Ouvrir Mes incidents"):
+    with tb.group("Ouvrir Mes incidents"):
         page.javascript("location.hash='#Action-SMMyIncidents'")
         create = page.button(id="application-Action-SMMyIncidents-component---master--create-button", visible=True)
         create.verify(True, prop="Visible", timeout=60000)
 
-    with tb.step("Creer un incident de type SMIN avec des valeurs fictives"):
+    with tb.group("Creer un incident de type SMIN avec des valeurs fictives"):
         create.click()
         page.table(id='{REGEX["^__xmlview\\d+--IncidentTypeSelectionTable$"]}', visible=True).verify(
             True, prop="Visible", timeout=30000)
@@ -52,23 +52,23 @@ def test_creer_et_verifier_incident(tb):
             "Incident de test automatique, donnees fictives.")
         page.button(params={"Text": "Créer"}, visible=True).click()
 
-    with tb.step("Memoriser le numero d'incident dans un buffer"):
-        page.element(inner_text=title, visible=True, index=1).verify(True, prop="Visible", timeout=60000)
+    with tb.group("Memoriser le numero d'incident dans un buffer"):
+        page.element(text=title, visible=True, index=1).verify(True, prop="Visible", timeout=60000)
         page.button(id="application-Action-SMMyIncidents-component---detail--infoFilter-icon").click()
         number = page.label(id=INC_NUMBER, visible=True).read()
         assert number.isdigit(), f"Numero d'incident inattendu : {number!r}"
         # Etape TBox SetBuffer : le numero genere par SAP est stocke dans le buffer IncidentNumber (visible dans les logs Tosca)
         tb.tasks.set_buffer({"IncidentNumber": number})
 
-    with tb.step("Verifier que l'incident figure dans Mes incidents"):
+    with tb.group("Verifier que l'incident figure dans Mes incidents"):
         tb.open(URL)
         page = tb.web.page()
         page.javascript("location.hash='#Action-SMMyIncidents'")
-        page.element(inner_text=title, visible=True, index=1).verify(True, prop="Visible", timeout=60000)
-        page.element(inner_text=title, visible=True, index=1).click()
+        page.element(text=title, visible=True, index=1).verify(True, prop="Visible", timeout=60000)
+        page.element(text=title, visible=True, index=1).click()
         page.button(id="application-Action-SMMyIncidents-component---detail--infoFilter-icon").click()
         # Verification TBox : le numero affiche doit etre egal au buffer (visible dans les logs Tosca)
         page.label(id=INC_NUMBER, visible=True).verify(V.raw("{B[IncidentNumber]}"))
-        tb.screenshot("Incident " + tb.buffers.get("IncidentNumber") + " present")
+        tb.screenshot_step("Incident " + tb.buffers.get("IncidentNumber") + " present")
 
 

@@ -15,12 +15,12 @@ def test_2_verifier_commande_fiori(tb):
 
     Relit les valeurs publiees par le test SAP GUI et les controle dans Manage Sales Orders."""
     user, fiori = os.environ["SAP_S4H_USER"], os.environ["SAP_S4H_FIORI_URL"]
-    with tb.step("Relire les valeurs publiees par le test SAP GUI"):
+    with tb.group("Relire les valeurs publiees par le test SAP GUI"):
         for name, value in consommer().items():
             tb.buffers.set(name, value)
     order = tb.buffers.get("SalesOrder")
 
-    with tb.step("Fiori - se connecter"):
+    with tb.group("Fiori - se connecter"):
         tb.open(fiori)
         page = tb.web.page()
         page.textbox(id="USERNAME_FIELD-inner").input(user)
@@ -28,18 +28,18 @@ def test_2_verifier_commande_fiori(tb):
         page.button(id="LOGIN_LINK").click()
         page.element(id="shell-header").verify(True, prop="Visible", timeout=60000)
 
-    with tb.step("Fiori - rechercher la commande dans Manage Sales Orders"):
+    with tb.group("Fiori - rechercher la commande dans Manage Sales Orders"):
         tb.open(fiori + "#SalesOrder-manage")
         page = tb.web.page()
         page.textbox(id="*listReportFilter-filterItemControl_BASIC-SalesOrder-inner").input(order, timeout=60000)
         page.button(id="*listReportFilter-btnGo").click()
         page.link(text=order).verify(True, prop="Visible", timeout=30000)
 
-    with tb.step("Fiori - comparer avec les valeurs memorisees dans SAP GUI"):
+    with tb.group("Fiori - comparer avec les valeurs memorisees dans SAP GUI"):
         # Une seule ligne apres filtrage : on controle son texte complet
         line = page.element(css="[id$='responsiveTable-listUl'] tbody tr")
         for expected in (order, SOLD_TO, tb.buffers.get("CustomerReference"), tb.buffers.get("NetValue")):
             line.verify(f"*{expected}*")
-        tb.screenshot(f"Commande {order} visible dans Fiori")
+        tb.screenshot_step(f"Commande {order} visible dans Fiori")
 
     print(f"Commande {order} verifiee dans Fiori")

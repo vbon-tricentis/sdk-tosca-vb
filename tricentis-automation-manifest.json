@@ -1,7 +1,7 @@
 {
   "version": 1,
   "framework": "pytest",
-  "generator": "tx 0.4.1263",
+  "generator": "tx 1.2.1946",
   "paths": [
     {
       "path": "tests/smoke",
@@ -38,7 +38,7 @@
         "Fiori - rechercher la commande dans Manage Sales Orders",
         "Fiori - comparer avec les valeurs memorisees dans SAP GUI"
       ],
-      "sha": "4736a65fc0e13bebfd710c3ad20256bdd0fd4cb0"
+      "sha": "2875553d3cf3c122fd70ebb53d2d350e17bde365"
     },
     {
       "id": "v2-commande-sap-gui",
@@ -54,7 +54,7 @@
         "SAP GUI - se connecter",
         "Publier les valeurs pour le test Fiori"
       ],
-      "sha": "87cb7d17adcb82fc7aa98134450c12fcc6c54481"
+      "sha": "41cf14ea2a0e111cfed27fc91c436c597ba09ae6"
     },
     {
       "id": "v2-verification-fiori",
@@ -71,7 +71,7 @@
         "Fiori - rechercher la commande dans Manage Sales Orders",
         "Fiori - comparer avec les valeurs memorisees dans SAP GUI"
       ],
-      "sha": "529b09e8a4f90fa4c7c0593686f1bcc686d0560b"
+      "sha": "153499b9ed6c027a4cef1cfe0a09f40b84e09a74"
     },
     {
       "id": "demowebshop-search-laptop",
@@ -101,7 +101,7 @@
         "Memoriser le numero d'incident dans un buffer",
         "Verifier que l'incident figure dans Mes incidents"
       ],
-      "sha": "63772dcef8124585bf22759f64f40e9031bc0b66"
+      "sha": "d83be2b814ace43117dfcd72c7799ceb8e3e6e3d"
     }
   ]
 }
