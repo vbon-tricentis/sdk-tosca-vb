@@ -9,7 +9,6 @@ from partage import consommer
 SOLD_TO = "17100001"
 
 
-@pytest.mark.skip(reason="diagnostic temporaire")
 @pytest.mark.tricentis_automation(id="v2-verification-fiori")
 def test_2_verifier_commande_fiori(tb):
     """V2 2-2 Verifier la commande dans Fiori

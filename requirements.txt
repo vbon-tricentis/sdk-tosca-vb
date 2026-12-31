@@ -1,2 +1,2 @@
-tricentis-automation-sdk==1.2.1946
+tricentis-automation-sdk==0.4.1263
 pytest
