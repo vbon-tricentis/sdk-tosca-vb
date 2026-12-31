@@ -10,8 +10,8 @@ def test_0_diagnostic_parametre(tb):
     """V2 0 Diagnostic parametre demo
 
     Affiche la version du SDK et les variables qui portent le parametre demo."""
-    with tb.step(f"SDK {version('tricentis-automation-sdk')}"):
+    with tb.group(f"SDK {version('tricentis-automation-sdk')}"):
         pass
     for name in ("TOSCA_CP_DEMO", "TOSCA_OVERRIDE_DEMO", "DEMO"):
-        with tb.step(f"{name} = {os.environ.get(name, 'absente')}"):
+        with tb.group(f"{name} = {os.environ.get(name, 'absente')}"):
             pass
