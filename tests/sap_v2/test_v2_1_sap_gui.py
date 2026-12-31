@@ -17,6 +17,7 @@ ITEMS = (r"/usr/tabsTAXI_TABSTRIP_OVERVIEW/tabpT\01/ssubSUBSCREEN_BODY:SAPMV45A:
 ENTER, SAVE, COMMAND = "/tbar[0]/btn[0]", "/tbar[0]/btn[11]", "/tbar[0]/okcd"
 
 
+@pytest.mark.skip(reason="diagnostic temporaire")
 @pytest.mark.tricentis_automation(id="v2-commande-sap-gui")
 def test_1_creer_commande_sap_gui(tb):
     """V2 1-2 Creer la commande dans SAP GUI

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "framework": "pytest",
-  "generator": "tx 0.4.1263",
+  "generator": "tx 1.2.1946",
   "paths": [
     {
       "path": "tests/smoke",
@@ -32,13 +32,20 @@
       "tags": [
         "sap_cross"
       ],
-      "steps": [
-        "SAP GUI - se connecter",
-        "Fiori - se connecter",
-        "Fiori - rechercher la commande dans Manage Sales Orders",
-        "Fiori - comparer avec les valeurs memorisees dans SAP GUI"
-      ],
+      "steps": [],
       "sha": "4736a65fc0e13bebfd710c3ad20256bdd0fd4cb0"
+    },
+    {
+      "id": "diag-parametre-demo",
+      "file": "tests/sap_v2/test_v2_0_diag.py",
+      "path": "tests/sap_v2",
+      "name": "V2 0 Diagnostic parametre demo",
+      "description": "Affiche la version du SDK et les variables qui portent le parametre demo.",
+      "tags": [
+        "sap_v2"
+      ],
+      "steps": [],
+      "sha": "4a556e32a426605d00422da9866ae2743a940c2e"
     },
     {
       "id": "v2-commande-sap-gui",
@@ -50,11 +57,9 @@
         "sap_v2"
       ],
       "steps": [
-        "Effacer",
-        "SAP GUI - se connecter",
-        "Publier les valeurs pour le test Fiori"
+        "Effacer"
       ],
-      "sha": "87cb7d17adcb82fc7aa98134450c12fcc6c54481"
+      "sha": "7b5628f5b758a922ed1d72dcf90f2729a89380e7"
     },
     {
       "id": "v2-verification-fiori",
@@ -65,13 +70,8 @@
       "tags": [
         "sap_v2"
       ],
-      "steps": [
-        "Relire les valeurs publiees par le test SAP GUI",
-        "Fiori - se connecter",
-        "Fiori - rechercher la commande dans Manage Sales Orders",
-        "Fiori - comparer avec les valeurs memorisees dans SAP GUI"
-      ],
-      "sha": "529b09e8a4f90fa4c7c0593686f1bcc686d0560b"
+      "steps": [],
+      "sha": "bdc4c89287a62d45e59d5890a9eb1cfbc1e810f2"
     },
     {
       "id": "demowebshop-search-laptop",
@@ -94,13 +94,7 @@
       "tags": [
         "smoke"
       ],
-      "steps": [
-        "Se connecter au Launchpad Solution Manager",
-        "Ouvrir Mes incidents",
-        "Creer un incident de type SMIN avec des valeurs fictives",
-        "Memoriser le numero d'incident dans un buffer",
-        "Verifier que l'incident figure dans Mes incidents"
-      ],
+      "steps": [],
       "sha": "63772dcef8124585bf22759f64f40e9031bc0b66"
     }
   ]
